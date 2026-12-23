@@ -5,7 +5,7 @@ from pathlib import Path
 import pickle
 import random
 import time
-
+from huggingface_hub import hf_hub_download
 import pandas as pd
 import requests
 import streamlit as st
@@ -691,24 +691,49 @@ def inject_custom_css() -> None:
 
 @st.cache_resource(show_spinner="Loading recommendation engine...")
 def load_artifacts():
-    movies_path = Path("./movies.pkl")
-    similarity_path = Path("./similarity_mat.pkl")
+    # movies_path = Path("./movies.pkl")
+    # similarity_path = Path("./similarity_mat.pkl")
 
-    if not movies_path.exists() or not similarity_path.exists():
-        raise FileNotFoundError(
-            "Required files (`movies.pkl` and `similarity_mat.pkl`) were not found in the app directory."
-        )
+    # if not movies_path.exists() or not similarity_path.exists():
+    #     raise FileNotFoundError(
+    #         "Required files (`movies.pkl` and `similarity_mat.pkl`) were not found in the app directory."
+    #     )
 
-    with movies_path.open("rb") as f:
+    # with movies_path.open("rb") as f:
+    #     movies_df = pickle.load(f)
+
+    # if not isinstance(movies_df, pd.DataFrame):
+    #     movies_df = pd.DataFrame(movies_df)
+
+    # # Ensure positional indexing always matches similarity matrix rows
+    # movies_df = movies_df.reset_index(drop=True)
+
+    # with similarity_path.open("rb") as f:
+    #     similarity_matrix = pickle.load(f)
+
+    REPO_ID = "ChavanGaneshDatta/cinematch-data"
+
+    movies_path = hf_hub_download(
+        repo_id=REPO_ID,
+        filename="movies.pkl",
+        repo_type="model"
+    )
+
+    similarity_path = hf_hub_download(
+        repo_id=REPO_ID,
+        filename="similarity_mat.pkl",
+        repo_type="model"
+    )
+
+    with open(movies_path, "rb") as f:
         movies_df = pickle.load(f)
 
     if not isinstance(movies_df, pd.DataFrame):
         movies_df = pd.DataFrame(movies_df)
 
-    # Ensure positional indexing always matches similarity matrix rows
     movies_df = movies_df.reset_index(drop=True)
 
-    with similarity_path.open("rb") as f:
+    with open(similarity_path, "rb") as f:
         similarity_matrix = pickle.load(f)
 
     return movies_df, similarity_matrix
